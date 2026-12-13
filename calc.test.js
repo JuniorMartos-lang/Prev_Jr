@@ -106,5 +106,23 @@ perto(calcular({}, [{ ym: '2026-01', part: parte(500, 500, 0) }])[0].rent, 0);
   const atualC = { saldoInicial: { part: 1, cgl: 2 }, meses: [{ ym: '2026-01', part: { saldo: 1 } }, { ym: '2026-02' }], fin: [{ id: 7, valor: 3 }], perfil: { nome: 'A' } };
   assert.deepStrictEqual(k.compararDados({ saldoInicial: { cgl: 2, part: 1 }, meses: [{ ym: '2026-01', part: { saldo: 1 } }], perfil: { nome: 'B' } }, atualC), { faltam: 0, diferentes: 0 }, 'sem nada a mais (perfil não conta)');
   assert.deepStrictEqual(k.compararDados({ saldoInicial: { part: 9, cgl: 2 }, meses: [{ ym: '2026-01', part: { saldo: 2 } }, { ym: '2026-03' }], fin: [{ id: 7, valor: 4 }, { id: 8 }] }, atualC), { faltam: 2, diferentes: 3 });
+  // PDF A4 (relatorioA4 + pdfDeDesenho, copiados do Controle Diário): texto dentro da margem, quebra de página,
+  // título de seção nunca sozinho no fim da folha, xref certo e acentos em WinAnsi
+  { const itens = Array.from({ length: 60 }, (_, i) => ({ sig: String(i % 12 + 1).padStart(2, '0'), cor: '#4338ca', titulo: 'Previdência número ' + i + ' com um nome bem comprido para quebrar a linha no relatório',
+      linhas: [{ s: 'Aporte R$ 100,00  ·  Lucro R$ 10,00  ·  % Mês 1,00%', cinza: true }], valor: ['R$ 1.234,56'] }));
+    const pags = k.relatorioA4({ titulo: 'Meses lançados', sub: 'Teste', geradoEm: '2026-12-13', quadro: [{ titulo: 'Resumo', linhas: [{ e: 'Meses:', d: ['60'] }] }],
+      secoes: [{ titulo: '2026', total: '30 meses', itens: itens.slice(0, 30) }, { titulo: '2025', total: '30 meses', itens: itens.slice(30) }], totalFinal: { rotulo: 'Valor total', valores: ['R$ 9,99'] } });
+    assert.ok(pags.length >= 2, 'quebra em páginas');
+    for (const p of pags) for (const o of p) if (o.t === 'txt') { assert.ok(o.x >= 39 && o.x + k.largTexto(o.s, o.tam, o.negrito) <= k.A4[0] - 39, 'texto dentro da margem: ' + o.s); assert.ok(o.y >= 39 && o.y <= k.A4[1] - 39); }
+    for (const p of pags) for (const tt of p.filter(o => o.t === 'txt' && o.tam === 12)) assert.ok(tt.y > 64 + 60, 'título com espaço para o 1º item');
+    const txt = pags.flat().filter(o => o.t === 'txt').map(o => o.s).join('|');
+    assert.ok(txt.includes('Página ' + pags.length + ' de ' + pags.length) && txt.includes('Financeiro JR') && txt.includes('Valor total'));
+    const pdf = Buffer.from(k.pdfDeDesenho(pags)).toString('latin1');
+    assert.ok(pdf.startsWith('%PDF-1.4') && pdf.endsWith('%%EOF\n'));
+    assert.ok(pdf.includes('/Count ' + pags.length) && pdf.includes('/MediaBox [0 0 595.28 841.89]'));
+    const xref = +pdf.match(/startxref\n(\d+)/)[1];
+    assert.strictEqual(pdf.slice(xref, xref + 4), 'xref');
+    [...pdf.matchAll(/(\d{10}) 00000 n /g)].forEach((m, i) => assert.ok(pdf.slice(+m[1]).startsWith(`${i + 1} 0 obj`), 'offset do objeto ' + (i + 1)));
+    assert.ok(pdf.includes(Buffer.from('Previdência', 'latin1').toString('hex')), 'acentos em WinAnsi'); }
   console.log('ok');
 })();

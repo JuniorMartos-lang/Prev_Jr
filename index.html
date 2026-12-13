@@ -63,6 +63,21 @@ input[type=checkbox].chave:checked::before { transform:translateX(20px); }
 input.chave:focus-visible { outline:2px solid var(--pri); outline-offset:2px; }
 .botoesMini { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
 .botoesMini button, button.mini { padding:7px 12px; font-size:13px; }
+/* Exportar: Excel e PDF lado a lado, cada um com metade da largura e o ícone na cor do tipo de arquivo */
+.expLinha { display:flex; gap:8px; margin:0 0 10px; }
+.expLinha > button { flex:1 1 0; display:flex; align-items:center; justify-content:center; min-height:40px; padding:6px 8px; font-size:14px; }
+.icoArq { width:22px; height:22px; margin-right:6px; flex:none; }
+#dPdf .botoes { flex-wrap:wrap; }
+#dPdf .botoes button { flex:1 1 40%; padding:10px 8px; }
+dialog#dPdfVer { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; padding:0; border:0; border-radius:0; background:#555; display:none; }
+dialog#dPdfVer[open] { display:flex; flex-direction:column; }
+.pdfVerTopo { padding:8px 12px; background:var(--card); }
+.pdfVerTopo small { display:block; margin-bottom:6px; overflow-wrap:anywhere; }
+.pdfVerBotoes { display:flex; gap:6px; }
+.pdfVerBotoes button { flex:1; min-height:36px; padding:4px 8px; }
+/* a folha no tamanho de A4 na tela (794 px), com rolagem para os lados e para baixo */
+#pdfPaginas { flex:1; overflow:auto; padding:10px; }
+#pdfPaginas img { display:block; width:794px; max-width:none; margin:0 0 10px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.4); }
 .campoGravar { display:flex; gap:8px; align-items:center; }
 .campoGravar input { flex:1; min-width:0; }
 .linhaDrive { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; padding:10px 0; background:none; color:var(--tx); border-bottom:1px solid var(--bd); border-radius:0; text-align:left; font-weight:400; }
@@ -292,7 +307,7 @@ dialog table td:first-child { white-space:normal; }
     </div>
     <div class="msg dn" id="pFiltroMsg"></div>
     <div id="lPos" class="lista"></div>
-    <button id="pExp" class="sec" style="width:100%; margin:0 0 10px" hidden>Exportar para Excel</button>
+    <button id="pExp" data-exportar="pos" class="sec" hidden>Exportar para Excel</button>
     <div class="card anual">
       <h2 class="faixaTit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 17.5l3-3 2 2 4-4"/></svg><span>Contribuição Anual</span></h2>
       <div class="rolagem"><table class="resumo" id="pAnual"></table></div>
@@ -317,7 +332,7 @@ dialog table td:first-child { white-space:normal; }
     <div class="row" style="justify-content:flex-end; margin:8px 0"><button id="apTodos" class="sec" style="padding:6px 10px">Todos</button></div>
     <div class="msg dn" id="apMsg"></div>
     <div id="lAp" class="lista"></div>
-    <button id="apExp" class="sec" style="width:100%; margin:0 0 10px" hidden>Exportar para Excel</button>
+    <button id="apExp" data-exportar="ap" class="sec" hidden>Exportar para Excel</button>
   </section>
 
   <!-- Simulação: % de cada modalidade mês a mês -->
@@ -367,7 +382,7 @@ dialog table td:first-child { white-space:normal; }
       <div class="msg dn" id="acMsg"></div>
       <div class="rolagem"><table id="aTab" class="acum"></table></div>
     </div>
-    <button id="acExp" class="sec" style="width:100%; margin:0 0 10px">Exportar para Excel</button>
+    <button id="acExp" data-exportar="acum" class="sec">Exportar para Excel</button>
     <p class="mut" id="acLegenda" style="margin:0 0 10px"></p>
   </section>
 
@@ -392,7 +407,7 @@ dialog table td:first-child { white-space:normal; }
       <div class="msg dn" id="fhMsg"></div>
       <div class="rolagem"><table id="fhTab" class="resumo fin"></table></div>
     </div>
-    <button id="fiExp" class="sec" style="width:100%; margin:0 0 10px">Exportar para Excel</button>
+    <button id="fiExp" data-exportar="fin" class="sec">Exportar para Excel</button>
     <div class="card" id="fcCard">
       <h2 class="faixaTit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span id="fcTit">Lançar investimento</span><button class="i" data-info="finLanc" aria-label="Como lançar investimentos">i</button></h2>
       <div class="two">
@@ -426,7 +441,7 @@ dialog table td:first-child { white-space:normal; }
         <button type="button" class="ajItem" data-aj="aparencia"><span class="ajNomeItem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Aparência</span></span><span aria-hidden="true">›</span></button>
       </div>
       <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-      <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Financeiro JR · versão 1.16.0 · 13/12/2026</p>
+      <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Financeiro JR · versão 1.17.0 · 13/12/2026</p>
     </div>
     <div class="ajTela" id="aj-saldo" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b>Saldo Inicial da Previdência Cargill para Cadastro Inicial</b><button type="button" id="cOlho" class="olho" aria-label="Mostrar valores"></button></div>
@@ -567,6 +582,18 @@ dialog table td:first-child { white-space:normal; }
 <dialog id="dDrive"><h3>Backups no Google Drive</h3><p class="mut">Toque em um backup para restaurar.</p><div id="dDriveLista"></div><button type="button" id="dDriveFechar" class="sec" style="width:100%; margin-top:12px">Fechar</button></dialog>
 <dialog id="dConflitos"><h3>Backups de conflito</h3><div id="dConfLista"></div><button type="button" id="dConfFechar" class="sec" style="width:100%; margin-top:12px">Fechar</button></dialog>
 
+<!-- PDF: pronto (Abrir, Salvar, Compartilhar) e visualizador das páginas; o arquivo só existe na memória do app -->
+<dialog id="dPdfVer">
+  <div class="pdfVerTopo"><small class="mut" id="pdfVerNome"></small>
+    <div class="pdfVerBotoes"><button type="button" class="mini" id="pdfVerSalvar">Salvar</button><button type="button" class="mini sec" id="pdfVerCompartilhar">Compartilhar</button><button type="button" class="mini sec" id="pdfVerFechar">Fechar</button></div></div>
+  <div id="pdfPaginas"></div>
+</dialog>
+<dialog id="dPdf">
+  <h3>PDF pronto</h3>
+  <p class="mut" id="pdfNome" style="font-size:13px"></p>
+  <div class="botoes"><button type="button" id="pdfAbrir">Abrir</button><button type="button" class="sec" id="pdfSalvar">Salvar no aparelho</button><button type="button" class="sec" id="pdfCompartilhar">Compartilhar</button><button type="button" class="sec" id="pdfFechar">Fechar</button></div>
+</dialog>
+
 <!-- explicação aberta pelos botões "i" -->
 <dialog id="info"><div id="infoTxt"></div><button id="infoOk" style="width:100%; margin-top:12px">Fechar</button></dialog>
 
@@ -580,7 +607,7 @@ dialog table td:first-child { white-space:normal; }
 </nav>
 
 <!-- "?v=" = versão do app: o celular baixa o calc.js novo junto com a tela nova (sem misturar com a cópia antiga do cache) -->
-<script src="calc.js?v=1.16.0"></script>
+<script src="calc.js?v=1.17.0"></script>
 <script>
 const KEY = 'prev-jr';
 const vazio = { saldoInicial: { part: 0, cgl: 0 }, meses: [], fin: [], ultimoBackup: null }; // fin = lançamentos da aba Financeiro
@@ -689,6 +716,7 @@ const filtroAp = { de: null, ate: null }; // período da tabela da aba Aporte
 const filtroAc = { de: null, ate: null };  // período da tabela "Acumulado mês a mês"
 const filtroAno = { de: null, ate: null }; // anos da tabela "Por ano"
 let exportAc = null;                        // as 2 tabelas da Acumulada como estão na tela
+const linhaExp = id => $(id).closest('.expLinha') || $(id); // Excel e PDF aparecem e somem juntos
 // Mês inicial / Mês final: vazio = do 1º ao último mês lançado; o início nunca fica antes do 1º mês lançado
 function periodo(f, idDe, idAte, idMsg, primeiro = L[0]?.ym, ultimo = L.at(-1)?.ym) {
   const de = f.de && f.de > primeiro ? f.de : primeiro, ate = f.ate || ultimo;
@@ -741,8 +769,8 @@ function render() {
   // Aporte: contribuição, % e saldo digitados de cada parte, no período escolhido
   const [aDe, aAte] = periodo(filtroAp, 'apDe', 'apAte', 'apMsg');
   const listaAp = novos.filter(l => l.ym >= aDe && l.ym <= aAte);
-  exportAp = { de: aDe, ate: aAte, linhas: listaAp.map(l => [mesCurto(l.ym), ...PARTES.flatMap(([p]) => [l.partes[p].aporte, l.partes[p].taxa, l.partes[p].saldo])]) };
-  $('apExp').hidden = !listaAp.length;
+  exportAp = { de: aDe, ate: aAte, itens: listaAp, linhas: listaAp.map(l => [mesCurto(l.ym), ...PARTES.flatMap(([p]) => [l.partes[p].aporte, l.partes[p].taxa, l.partes[p].saldo])]) };
+  linhaExp('apExp').hidden = !listaAp.length;
   $('lAp').innerHTML = !novos.length ? '<p class="mut">Nenhum mês lançado ainda.</p>'
     : !listaAp.length ? '<p class="mut">Nenhum mês nesse período.</p>'
     : `<div class="card rolagem"><table class="resumo dupla">
@@ -754,8 +782,8 @@ function render() {
   // linha Soma do Resumido: só contribuições, lucro/juros e rentab./mês do período (soma simples, como na planilha)
   const somaPer = c => lista.reduce((t, l) => t + l[c], 0);
   const soma = { aporte: somaPer('aporte'), lucro: somaPer('lucro'), rent: somaPer('rent') };
-  exportPos = { de: pDe, ate: pAte, soma, linhas: lista.map(l => [mesCurto(l.ym), l.aporte, l.lucro, l.rent, l.saldo]) };
-  $('pExp').hidden = !($('pResumido').checked && lista.length);
+  exportPos = { de: pDe, ate: pAte, soma, itens: lista, linhas: lista.map(l => [mesCurto(l.ym), l.aporte, l.lucro, l.rent, l.saldo]) };
+  linhaExp('pExp').hidden = !($('pResumido').checked && lista.length);
   const anual = {};
   L.forEach(l => { const a = anual[l.ym.slice(0, 4)] ||= { aporte: 0, lucro: 0, rent: 0 }; a.aporte += l.aporte; a.lucro += l.lucro; a.rent += l.rent; a.saldo = l.saldo; a.ym = l.ym; });
   const anosAnual = Object.keys(anual).sort().reverse();
@@ -834,7 +862,7 @@ function render() {
   $('aAno').innerHTML = tabela('Ano', linhasAno, somaAno);
   $('aTab').innerHTML = tabela('Mês', linhasMes, somaMes);
   exportAc = { titulos, linhasAno, somaAno, linhasMes, somaMes, nome: `${anoDe || ''}-a-${anoAte || ''}_${acDe || ''}-a-${acAte || ''}` };
-  $('acExp').hidden = !linhasAno.length && !linhasMes.length;
+  linhaExp('acExp').hidden = !linhasAno.length && !linhasMes.length;
 
   // Ajustes e lembrete de backup
   // saldo inicial segue o olho do topo: com valor e olho fechado, mostra "R$ *****" e não deixa editar
@@ -1012,6 +1040,140 @@ $('acExp').onclick = () => {
     ...bloco('Acumulado mês a mês', 'Mês', linhasMes, somaMes, m => `="${m}"`), [], ['Legenda'], ...LEGENDA.map(l => [l])],
     `prev-jr-acumulada_${nome}.csv`, 'Prev Jr - rentabilidade acumulada');
 };
+
+// --- Exportar para PDF (mesmo modelo do Controle Diário): relatório A4 de texto com o que a tela mostra ---
+// Valores sempre reais no arquivo, mesmo com o olho fechado (igual ao Excel).
+const NOME_PDF = { pos: 'Meses lançados', ap: 'Valores lançados', acum: 'Rentabilidade acumulada', fin: 'Financeiro' };
+const COR_APP = '#4338ca';
+const brlP = n => brl(n).replace(/ /g, ' ');  // o PDF usa espaço comum
+const pctP = n => (n == null ? '—' : pct(n));
+const sigDe = nome => String(nome || '').trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+// agrupa por uma chave, na ordem em que aparecem (a lista já vem na ordem da tela)
+function secoesPor(lista, chave, titulo, item, total) {
+  const g = new Map();
+  for (const x of lista) { const k = chave(x); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+  return [...g].map(([k, xs]) => ({ titulo: titulo(k, xs), total: total ? total(xs) : '', itens: xs.map(item) }));
+}
+const qtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+function relatorioDaTela(tipo) {
+  const base = { geradoEm: hoje() };
+  if (tipo === 'pos' || tipo === 'ap') {
+    const E = tipo === 'pos' ? exportPos : exportAp, itens = (E?.itens || []).slice().sort((a, b) => b.ym.localeCompare(a.ym));
+    const soma = c => itens.reduce((t, l) => t + l[c], 0), ult = itens[0];
+    const per = itens.length ? `${mesNome(itens.at(-1).ym)} a ${mesNome(ult.ym)}` : '';
+    const linhasMes = l => tipo === 'pos'
+      ? [{ s: `Aporte ${brlP(l.aporte)}  ·  Lucro ${brlP(l.lucro)}  ·  % Mês ${pctP(l.rent)}`, cinza: true }]
+      : PARTES.map(([p, nome]) => ({ s: `${nome}: contrib. ${brlP(l.partes[p].aporte)}  ·  % mês ${l.partes[p].taxa == null ? '—' : fmt(l.partes[p].taxa) + '%'}  ·  saldo ${brlP(l.partes[p].saldo)}`, cinza: true }));
+    return relatorioA4({
+      ...base, titulo: NOME_PDF[tipo], sub: `Previdência Cargill   |   ${per}`, rodape: `${NOME_PDF[tipo]} · ${per}`, vazio: 'Nenhum mês lançado neste período.',
+      quadro: tipo === 'pos'
+        ? [{ titulo: 'Resumo', linhas: [{ e: 'Meses:', d: [String(itens.length)] }, { e: 'Aporte:', d: [brlP(soma('aporte'))] }, { e: 'Lucro:', d: [brlP(soma('lucro'))] },
+            { e: '% (soma dos meses):', d: [pctP(soma('rent'))] }, { e: `Valor total (${ult ? mesTxt(ult.ym) : '—'}):`, d: [ult ? brlP(ult.saldo) : '—'], negrito: true }] }]
+        : [...PARTES.map(([p, nome]) => ({ titulo: nome, linhas: [{ e: 'Contribuições:', d: [brlP(itens.reduce((t, l) => t + l.partes[p].aporte, 0))] }, { e: 'Saldo final:', d: [ult ? brlP(ult.partes[p].saldo) : '—'], negrito: true }] })),
+            { titulo: 'Total', linhas: [{ e: 'Meses:', d: [String(itens.length)] }, { e: 'Contribuições:', d: [brlP(soma('aporte'))] }, { e: 'Saldo final:', d: [ult ? brlP(ult.saldo) : '—'], negrito: true }] }],
+      secoes: secoesPor(itens, l => l.ym.slice(0, 4), a => a, l => ({ sig: l.ym.slice(5), cor: COR_APP, titulo: mesNome(l.ym), linhas: linhasMes(l), valor: [brlP(l.saldo)] }),
+        xs => `${tipo === 'pos' ? 'Lucro ' + brlP(xs.reduce((t, l) => t + l.lucro, 0)) : 'Contrib. ' + brlP(xs.reduce((t, l) => t + l.aporte, 0))}  (${qtd(xs.length, 'mês', 'meses')})`),
+      totalFinal: ult ? { rotulo: `Valor total em ${mesNome(ult.ym)}`, valores: [brlP(ult.saldo)] } : null,
+    });
+  }
+  if (tipo === 'acum') {
+    const { titulos, linhasAno, somaAno, linhasMes, somaMes } = exportAc;
+    const nomes = titulos.map(t => t.replace('*', ''));
+    const item = (rot, v) => ({ sig: String(rot).slice(-2), cor: COR_APP, titulo: String(rot),
+      linhas: [{ s: nomes.slice(1).map((n, i) => `${n} ${pctP(v[i + 1])}`).join('  ·  '), cinza: true }], valor: [pctP(v[0])], valorCor: v[0] < 0 ? COR_PDF.VERMELHO : COR_PDF.VERDE });
+    const soma = (titulo, sv) => ({ titulo, linhas: nomes.map((n, i) => ({ e: n, d: [pctP(sv[i])], negrito: i === 0 })) });
+    return relatorioA4({
+      ...base, titulo: 'Rentabilidade acumulada', sub: 'Soma dos % mensais   |   Real = Super Conservador   |   valor à direita = Real', rodape: 'Rentabilidade acumulada', vazio: 'Nada nesse período.',
+      quadro: [soma('Soma por ano', somaAno), soma('Soma mês a mês', somaMes), { titulo: 'Legenda', linhas: LEGENDA.map(l => ({ e: l.replace('* ', ''), cinza: true })) }],
+      secoes: [{ titulo: 'Por ano', total: qtd(linhasAno.length, 'ano', 'anos'), itens: linhasAno.map(([rot, ...v]) => item(rot, v)) },
+        { titulo: 'Acumulado mês a mês', total: qtd(linhasMes.length, 'mês', 'meses'), itens: linhasMes.map(([rot, ...v]) => item(rot, v)) }],
+    });
+  }
+  // Financeiro: posição do mês base e lançamentos do período, como na tela
+  const { M, pos, sPos, lista, s2 } = exportFin;
+  const corDe = l => l.tipo === 'inicial' ? '#185fa5' : l.mov < 0 ? COR_PDF.VERMELHO : COR_APP;
+  return relatorioA4({
+    ...base, titulo: 'Financeiro', sub: `Posição em ${mesNome(M)}   |   Lançamentos: ${lista.length ? `${mesNome(lista.at(-1).ym)} a ${mesNome(lista[0].ym)}` : 'nenhum'}`, rodape: 'Financeiro', vazio: 'Nenhum lançamento neste período.',
+    quadro: [{ titulo: `Posição do mês (${mesTxt(M)})`, linhas: [...pos.map(([inv, , , t]) => ({ e: inv, d: [brlP(t)] })), { e: 'Soma:', d: [brlP(sPos[2])], negrito: true }] },
+      { titulo: 'Lançamentos no período', linhas: [{ e: 'Lançamentos:', d: [String(lista.length)] }, { e: 'Aporte:', d: [brlP(s2.mov)] }, { e: 'Aporte + juros:', d: [brlP(s2.varia)] }, { e: 'Total:', d: [brlP(s2.total)], negrito: true }] }],
+    secoes: secoesPor(lista, l => l.ym, ym => mesNome(ym), l => ({
+      sig: sigDe(l.inv), cor: corDe(l), titulo: l.inv,
+      linhas: [{ s: `Aporte ${brlP(l.mov)}  ·  Cresc. ${l.pctMes == null ? '—' : fmt(l.pctMes) + '%'}  ·  Aporte + juros ${brlP(l.variacao)}`, cinza: true }],
+      pilulas: l.tipo === 'inicial' ? [{ s: 'Valor inicial', ...PILULA.corp }] : l.mov < 0 && !l.prev ? [{ s: 'Saque', ...PILULA.atraso }] : [],
+      valor: [brlP(l.saldo)] }), xs => qtd(xs.length, 'lançamento', 'lançamentos')),
+    totalFinal: lista.length ? { rotulo: 'Total dos investimentos', valores: [brlP(s2.total)] } : null,
+  });
+}
+// Desenha uma página A4 num canvas (2x) para o visualizador; o arquivo em si é o PDF com texto.
+function paginaEmImagem(ops) {
+  const e = 2, cv = document.createElement('canvas'), Y = y => A4[1] - y;
+  cv.width = Math.round(A4[0] * e); cv.height = Math.round(A4[1] * e);
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.scale(e, e);
+  for (const o of ops) {
+    g.beginPath();
+    if (o.t === 'txt') { g.font = `${o.negrito ? 'bold ' : ''}${o.tam}px Helvetica, Arial, sans-serif`; g.fillStyle = o.cor; g.fillText(o.s, o.x, Y(o.y)); }
+    else if (o.t === 'lin') { g.strokeStyle = o.cor; g.lineWidth = o.esp; g.moveTo(o.x1, Y(o.y1)); g.lineTo(o.x2, Y(o.y2)); g.stroke(); }
+    else if (o.t === 'circ') { g.fillStyle = o.cor; g.arc(o.cx, Y(o.cy), o.r, 0, 2 * Math.PI); g.fill(); }
+    else { g.roundRect(o.x, Y(o.y + o.h), o.w, o.h, Math.min(o.raio, o.h / 2, o.w / 2)); if (o.fundo) { g.fillStyle = o.fundo; g.fill(); } g.strokeStyle = o.cor; g.lineWidth = 0.6; g.stroke(); }
+  }
+  return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.92));
+}
+let pdfPronto = null;
+async function exportarPdf(botao) {
+  const tipo = botao.dataset.pdf, txt = botao.innerHTML;
+  botao.disabled = true; botao.textContent = 'Gerando...';
+  try {
+    const paginas = relatorioDaTela(tipo);
+    const nome = `Financeiro JR - ${NOME_PDF[tipo]} - ${hoje().split('-').reverse().join('-')}.pdf`;
+    liberarPdf();
+    const arq = new File([pdfDeDesenho(paginas)], nome, { type: 'application/pdf' });
+    pdfPronto = { arq, url: URL.createObjectURL(arq), pags: await Promise.all(paginas.map(paginaEmImagem)), verUrls: [] };
+    $('pdfNome').textContent = `${nome} · ${qtd(paginas.length, 'página', 'páginas')} A4`;
+    $('pdfCompartilhar').hidden = !(navigator.canShare && navigator.canShare({ files: [arq] }));
+    $('dPdf').showModal();
+  } catch (err) { avisar('Não foi possível gerar o PDF', err.message || String(err)); }
+  finally { botao.disabled = false; botao.innerHTML = txt; }
+}
+// O PDF só existe na memória do app: Abrir mostra as páginas aqui mesmo (abrir em outra aba faria o Android baixar o
+// arquivo para Downloads). Só Salvar ou Compartilhar tiram uma cópia do app. Fechar libera tudo da memória.
+function liberarPdf() {
+  if (!pdfPronto) return;
+  URL.revokeObjectURL(pdfPronto.url);
+  pdfPronto.verUrls.forEach(u => URL.revokeObjectURL(u));
+  $('pdfPaginas').replaceChildren();
+  pdfPronto = null;
+}
+$('pdfAbrir').onclick = () => {
+  pdfPronto.verUrls.forEach(u => URL.revokeObjectURL(u));
+  pdfPronto.verUrls = pdfPronto.pags.map(b => URL.createObjectURL(b));
+  $('pdfVerNome').textContent = pdfPronto.arq.name;
+  $('pdfPaginas').innerHTML = pdfPronto.verUrls.map((u, i) => `<img src="${u}" alt="Página ${i + 1}">`).join('');
+  $('pdfVerCompartilhar').hidden = $('pdfCompartilhar').hidden;
+  $('dPdfVer').showModal();
+  $('pdfPaginas').scrollTop = 0;
+};
+$('dPdfVer').addEventListener('close', () => { if (!pdfPronto) return; pdfPronto.verUrls.forEach(u => URL.revokeObjectURL(u)); pdfPronto.verUrls = []; $('pdfPaginas').replaceChildren(); });
+$('pdfVerFechar').onclick = () => $('dPdfVer').close();
+$('pdfVerSalvar').onclick = () => $('pdfSalvar').click();
+$('pdfVerCompartilhar').onclick = () => $('pdfCompartilhar').click();
+$('dPdf').addEventListener('close', () => { if (!$('dPdfVer').open) liberarPdf(); });
+$('pdfSalvar').onclick = () => { const a = document.createElement('a'); a.href = pdfPronto.url; a.download = pdfPronto.arq.name; document.body.appendChild(a); a.click(); a.remove(); };
+$('pdfCompartilhar').onclick = () => navigator.share({ files: [pdfPronto.arq], title: pdfPronto.arq.name }).catch(() => {});
+$('pdfFechar').onclick = () => { $('dPdfVer').close(); $('dPdf').close(); liberarPdf(); };
+// Excel e PDF lado a lado, cada um com o seu ícone (desenhados aqui, nas cores de cada tipo de arquivo; não são os logotipos das marcas)
+const ICO_EXCEL = '<svg class="icoArq" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#1d6f42"/><path d="M8 7l8 10M16 7l-8 10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+const ICO_PDF = '<svg class="icoArq" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l5 5v15H5z" fill="#d93025"/><path d="M15 2v5h5z" fill="#f6aea9"/><text x="12.5" y="17.5" font-size="6.6" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">PDF</text></svg>';
+document.querySelectorAll('[data-exportar]').forEach(b => {
+  const linha = document.createElement('div'), pdf = document.createElement('button');
+  linha.className = 'expLinha'; linha.hidden = b.hidden; b.hidden = false;
+  b.before(linha);
+  b.innerHTML = ICO_EXCEL + 'Excel'; b.setAttribute('aria-label', 'Exportar para Excel');
+  pdf.type = 'button'; pdf.className = b.className; pdf.dataset.pdf = b.dataset.exportar;
+  pdf.innerHTML = ICO_PDF + 'PDF'; pdf.setAttribute('aria-label', 'Exportar para PDF');
+  pdf.onclick = () => exportarPdf(pdf);
+  linha.append(b, pdf);
+});
 
 $('hOlho').onclick = $('cOlho').onclick = () => { ocultar = !ocultar; $('cIniMsg').textContent = ''; render(); };
 
