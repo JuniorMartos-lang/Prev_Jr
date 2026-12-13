@@ -313,6 +313,7 @@ dialog table td:first-child { white-space:normal; }
       <h2 class="faixaTit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 17.5l3-3 2 2 4-4"/></svg><span>Contribuição Anual</span></h2>
       <div class="rolagem"><table class="resumo" id="pAnual"></table></div>
     </div>
+    <button id="anExp" data-exportar="anual" class="sec" hidden>Exportar para Excel</button>
   </section>
 
   <!-- Aporte: lançar / editar o mês (contribuição, % e saldo de cada parte) -->
@@ -442,7 +443,7 @@ dialog table td:first-child { white-space:normal; }
         <button type="button" class="ajItem" data-aj="aparencia"><span class="ajNomeItem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Aparência</span></span><span aria-hidden="true">›</span></button>
       </div>
       <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-      <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Financeiro JR · versão 1.17.1 · 13/12/2026</p>
+      <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Financeiro JR · versão 1.18.0 · 13/12/2026</p>
     </div>
     <div class="ajTela" id="aj-saldo" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b>Saldo Inicial da Previdência Cargill para Cadastro Inicial</b><button type="button" id="cOlho" class="olho" aria-label="Mostrar valores"></button></div>
@@ -608,7 +609,7 @@ dialog table td:first-child { white-space:normal; }
 </nav>
 
 <!-- "?v=" = versão do app: o celular baixa o calc.js novo junto com a tela nova (sem misturar com a cópia antiga do cache) -->
-<script src="calc.js?v=1.17.1"></script>
+<script src="calc.js?v=1.18.0"></script>
 <script>
 const KEY = 'prev-jr';
 const vazio = { saldoInicial: { part: 0, cgl: 0 }, meses: [], fin: [], ultimoBackup: null }; // fin = lançamentos da aba Financeiro
@@ -716,6 +717,7 @@ const filtro = { de: null, ate: null };   // período da lista de meses da Posi�
 const filtroAp = { de: null, ate: null }; // período da tabela da aba Aporte
 const filtroAc = { de: null, ate: null };  // período da tabela "Acumulado mês a mês"
 const filtroAno = { de: null, ate: null }; // anos da tabela "Por ano"
+let exportAnual = [];                       // Contribuição Anual como está na tela (ano mais recente em cima)
 let exportAc = null;                        // as 2 tabelas da Acumulada como estão na tela
 const linhaExp = id => $(id).closest('.expLinha') || $(id); // Excel e PDF aparecem e somem juntos
 // Mês inicial / Mês final: vazio = do 1º ao último mês lançado; o início nunca fica antes do 1º mês lançado
@@ -788,6 +790,8 @@ function render() {
   const anual = {};
   L.forEach(l => { const a = anual[l.ym.slice(0, 4)] ||= { aporte: 0, lucro: 0, rent: 0 }; a.aporte += l.aporte; a.lucro += l.lucro; a.rent += l.rent; a.saldo = l.saldo; a.ym = l.ym; });
   const anosAnual = Object.keys(anual).sort().reverse();
+  exportAnual = anosAnual.map(y => ({ ano: y, ...anual[y] }));
+  linhaExp('anExp').hidden = !anosAnual.length;
   $('pAnual').innerHTML = '<tr><th>Ano</th><th>Aporte R$</th><th>Lucro R$</th><th>% Meses</th><th>Valor total R$</th></tr>' + (anosAnual.length
     ? anosAnual.map(y => { const a = anual[y];
       return `<tr><td>${y}</td><td>${reais(a.aporte)}</td><td class="${cor(a.lucro)}">${reais(a.lucro)}</td><td class="${cor(a.rent)}">${pct(a.rent)}</td><td><b>${escondeM(reais(a.saldo), '*****')}</b><br><span class="mut">${mesCurto(a.ym)}</span></td></tr>`; }).join('')
@@ -1019,6 +1023,13 @@ $('pExp').onclick = () => {
     ['Soma', nX(soma.aporte), nX(soma.lucro), nX(soma.rent * 100) + '%', '']],
     `prev-jr-meses-${de}-a-${ate}.csv`, 'Prev Jr - meses lançados');
 };
+// Contribuição Anual: as mesmas colunas da tela (valores reais, mesmo com o olho fechado)
+$('anExp').onclick = () => {
+  const a = exportAnual;
+  exportarCSV([['Ano', 'Aporte R$', 'Lucro R$', '% Meses', 'Valor total R$', 'Mês do valor total'],
+    ...a.map(x => [x.ano, nX(x.aporte), nX(x.lucro), nX(x.rent * 100) + '%', nX(x.saldo), `="${mesCurto(x.ym)}"`])],
+    `prev-jr-contribuicao-anual-${a.at(-1)?.ano || ''}-a-${a[0]?.ano || ''}.csv`, 'Prev Jr - contribuição anual');
+};
 // Aporte: cabeçalho em 2 linhas como na tela (Participante | Cargill em cima; colunas embaixo)
 $('apExp').onclick = () => {
   const { de, ate, linhas } = exportAp;
@@ -1044,7 +1055,7 @@ $('acExp').onclick = () => {
 
 // --- Exportar para PDF (mesmo modelo do Controle Diário): relatório A4 de texto com o que a tela mostra ---
 // Valores sempre reais no arquivo, mesmo com o olho fechado (igual ao Excel).
-const NOME_PDF = { pos: 'Meses lançados', ap: 'Valores lançados', acum: 'Rentabilidade acumulada', fin: 'Financeiro' };
+const NOME_PDF = { anual: 'Contribuição anual', pos: 'Meses lançados', ap: 'Valores lançados', acum: 'Rentabilidade acumulada', fin: 'Financeiro' };
 const COR_APP = '#4338ca';
 const brlP = n => brl(n).replace(/ /g, ' ');  // o PDF usa espaço comum
 const pctP = n => (n == null ? '—' : pct(n));
@@ -1074,6 +1085,18 @@ function relatorioDaTela(tipo) {
             { titulo: 'Total', linhas: [{ e: 'Meses:', d: [String(itens.length)] }, { e: 'Contribuições:', d: [brlP(soma('aporte'))] }, { e: 'Saldo final:', d: [ult ? brlP(ult.saldo) : '—'], negrito: true }] }],
       secoes: secoesPor(itens, l => l.ym.slice(0, 4), a => a, l => ({ sig: l.ym.slice(5), cor: COR_APP, titulo: mesNome(l.ym), linhas: linhasMes(l), valor: [brlP(l.saldo)] }),
         xs => `${tipo === 'pos' ? 'Lucro ' + brlP(xs.reduce((t, l) => t + l.lucro, 0)) : 'Contrib. ' + brlP(xs.reduce((t, l) => t + l.aporte, 0))}  (${qtd(xs.length, 'mês', 'meses')})`),
+      totalFinal: ult ? { rotulo: `Valor total em ${mesNome(ult.ym)}`, valores: [brlP(ult.saldo)] } : null,
+    });
+  }
+  if (tipo === 'anual') {
+    const a = exportAnual, soma = c => a.reduce((t, x) => t + x[c], 0), ult = a[0];
+    const per = a.length ? `${a.at(-1).ano} a ${ult.ano}` : '';
+    return relatorioA4({
+      ...base, titulo: 'Contribuição anual', sub: `Previdência Cargill   |   ${per}`, rodape: `Contribuição anual · ${per}`, vazio: 'Nenhum mês lançado ainda.',
+      quadro: [{ titulo: 'Resumo', linhas: [{ e: 'Anos:', d: [String(a.length)] }, { e: 'Aporte:', d: [brlP(soma('aporte'))] }, { e: 'Lucro:', d: [brlP(soma('lucro'))] },
+        { e: '% (soma dos meses):', d: [pctP(soma('rent'))] }, { e: `Valor total (${ult ? mesTxt(ult.ym) : '—'}):`, d: [ult ? brlP(ult.saldo) : '—'], negrito: true }] }],
+      secoes: [{ titulo: 'Por ano', total: qtd(a.length, 'ano', 'anos'), itens: a.map(x => ({ sig: x.ano.slice(2), cor: COR_APP, titulo: x.ano,
+        linhas: [{ s: `Aporte ${brlP(x.aporte)}  ·  Lucro ${brlP(x.lucro)}  ·  % Meses ${pctP(x.rent)}`, cinza: true }, { s: `Valor total em ${mesNome(x.ym)}` }], valor: [brlP(x.saldo)] })) }],
       totalFinal: ult ? { rotulo: `Valor total em ${mesNome(ult.ym)}`, valores: [brlP(ult.saldo)] } : null,
     });
   }
