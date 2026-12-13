@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#4338ca">
+<meta name="theme-color" content="#1e3a5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 // Tema (Ajustes → Aparência): 'auto' segue o celular. Roda antes de desenhar a tela, para não piscar.
@@ -20,14 +20,14 @@ aplicarTema();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarTema);
 </script>
 <style>
-:root { --bg:#f5f6f8; --card:#fff; --tx:#16181d; --mut:#6b7280; --bd:#e5e7eb; --pri:#4338ca; --up:#15803d; --dn:#b91c1c; }
-:root[data-theme=dark] { color-scheme:dark; --bg:#0f1115; --card:#1a1d23; --tx:#e8eaed; --mut:#9aa0a6; --bd:#2b2f36; --pri:#a5b4fc; --up:#4ade80; --dn:#f87171; }
+/* cores e formato do Controle Diário: cabeçalho azul-marinho, cor do app verde-azulado, quadros de 20 px com sombra */
+:root { --bg:#edf3f4; --card:#fff; --tx:#16242f; --mut:#5a6b76; --bd:#dbe5e7; --pri:#2f8486; --up:#15803d; --dn:#c0262d; --navy:#1e3a5f; --campo:#e6f0f1; --sombra:0 4px 16px rgba(30,58,95,.1); }
+:root[data-theme=dark] { color-scheme:dark; --bg:#101c2b; --card:#1a2a3e; --tx:#e8eef2; --mut:#a2b2bd; --bd:#2c4058; --pri:#6cc3c4; --up:#4ade80; --dn:#fb8589; --navy:#0d1828; --campo:#24374e; --sombra:none; }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding-bottom:72px; }
 /* topo: faixa na cor do app; o cartão da posição sobe por cima dela */
-header { background:var(--pri); color:#fff; padding:12px 16px 40px; padding-top:max(12px, env(safe-area-inset-top));
+header { background:var(--navy); color:#fff; padding:12px 16px 10px; padding-top:max(12px, env(safe-area-inset-top));
   display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; }
-:where(:root[data-theme=dark]) header { color:#1e1b4b; }
 header b { font-size:14px; line-height:1.25; } /* nome longo: quebra em 2 linhas no celular */
 #hRef { font-size:12px; }
 /* coluna da direita da faixa: indicador de conexão em cima do "Ref." (não muda a altura da faixa) */
@@ -35,7 +35,9 @@ header b { font-size:14px; line-height:1.25; } /* nome longo: quebra em 2 linhas
 #hRede { display:flex; align-items:center; gap:6px; font-size:11px; line-height:1.2; opacity:.9; }
 #hRede .ponto { width:8px; height:8px; border-radius:50%; background:#4ade80; flex:none; }
 #hRede.off .ponto { background:#f87171; }
-#topo, #topoFin { max-width:640px; margin:-34px auto 0; padding:0 16px; }
+header, #topo, #topoFin { background-color:var(--navy); background-image:radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size:12px 12px; }
+#topo, #topoFin { margin:0; padding:0 16px 14px; border-radius:0 0 28px 28px; }
+#topo > .posCard, #topoFin > .posCard { max-width:608px; margin:0 auto; }
 .posCard { padding:12px 14px; margin-bottom:0; position:relative; }
 /* canto direito do cartão da posição: nuvem da sincronização (com a data embaixo) e o olho logo abaixo */
 .cantoTopo { position:absolute; top:10px; right:10px; display:flex; flex-direction:column; align-items:center; gap:4px; }
@@ -98,7 +100,7 @@ button.olho svg { width:22px; height:22px; fill:none; stroke:currentColor; strok
 #hPct, #hMes, #fPct, #fMesPct { white-space:nowrap; }
 .posCard .row:has(#hPct), .posCard .row:has(#fPct) { flex-wrap:wrap; row-gap:4px; }
 main { padding:12px 16px; max-width:640px; margin:0 auto; }
-.card { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+.card { background:var(--card); border:0; border-radius:20px; padding:14px 16px; margin-bottom:14px; box-shadow:var(--sombra); }
 .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
 .tk { font-weight:700; font-size:17px; }
 .mut { color:var(--mut); font-size:13px; }
@@ -112,7 +114,7 @@ main { padding:12px 16px; max-width:640px; margin:0 auto; }
 label.check { display:flex; align-items:center; gap:8px; margin:0 0 8px; color:var(--tx); font-size:14px; }
 label.check input { width:auto; margin:0; }
 #sFiltroBox { margin:0 0 8px; position:relative; }
-#sFiltroBtn { width:100%; text-align:left; font-weight:400; background:var(--card); color:var(--tx); border:1px solid var(--bd); border-radius:8px; padding:10px; display:flex; justify-content:space-between; }
+#sFiltroBtn { width:100%; text-align:left; font-weight:400; background:var(--campo); color:var(--tx); border:0; border-radius:12px; padding:10px; display:flex; justify-content:space-between; }
 #sFiltro { position:absolute; left:0; right:0; z-index:5; margin-top:4px; background:var(--card); border:1px solid var(--bd); border-radius:8px; padding:4px 12px; box-shadow:0 6px 20px rgba(0,0,0,.18); }
 #sFiltro label.check { margin:0; padding:9px 0; }
 #lSim .resumo td, #lSim .resumo th { white-space:nowrap; padding-left:18px; } /* valor e % na mesma linha; a tabela rola para o lado */
@@ -144,7 +146,7 @@ dialog ol, dialog ul { margin:6px 0; padding-left:20px; font-size:14px; }
 /* no celular tocar no campo já abre o calendário: sem o ícone, "setembro de 2026" cabe inteiro */
 @media (pointer:coarse) { .filtros input::-webkit-calendar-picker-indicator { display:none; } }
 .filtros button { padding:8px 8px; font-size:13px; }
-.grupo .rolagem { margin:0 -14px -12px; border-top:1px solid var(--bd); }
+.grupo .rolagem { margin:0 -16px -14px; border-top:1px solid var(--bd); }
 .acum th { white-space:normal; vertical-align:bottom; } /* "Real (S. Conv)" quebra em 2 linhas */
 /* linha Soma fica sempre visível no pé da tabela, mesmo rolando */
 tr.soma td { border-top:2px solid var(--tx); border-bottom:0; font-weight:700; position:sticky; bottom:0; background:var(--card); z-index:1; }
@@ -158,12 +160,14 @@ tr.soma td { border-top:2px solid var(--tx); border-bottom:0; font-weight:700; p
 .resumo td, .resumo th { padding:6px 2px; }
 .rolagem .resumo td:first-child, .rolagem .resumo th:first-child { padding-left:6px; }
 .resumo td:last-child, .resumo th:last-child { padding-right:6px; }
-button, .btn { font:inherit; border:0; border-radius:10px; padding:11px 14px; background:var(--pri); color:#fff; font-weight:600; cursor:pointer; }
-:where(:root[data-theme=dark]) button, :where(:root[data-theme=dark]) .btn { color:#1e1b4b; }
-button.sec { background:transparent; color:var(--pri); border:1px solid var(--bd); }
+button, .btn { font:inherit; border:0; border-radius:999px; min-height:44px; padding:10px 16px; background:var(--pri); color:#fff; font-weight:600; cursor:pointer; }
+:where(:root[data-theme=dark]) button, :where(:root[data-theme=dark]) .btn { color:#06201d; }
+button.sec { background:var(--campo); color:var(--tx); border:0; }
 button.link { background:none; color:var(--dn); padding:8px 6px; font-weight:500; width:100%; }
 label { display:block; font-size:13px; color:var(--mut); margin:8px 0 3px; }
-input, select { width:100%; font:inherit; padding:10px; border:1px solid var(--bd); border-radius:8px; background:var(--card); color:var(--tx); }
+input, select { width:100%; font:inherit; min-height:44px; padding:8px 12px; border:1px solid transparent; border-radius:12px; background:var(--campo); color:var(--tx); }
+input[type=checkbox], input[type=radio] { min-height:0; accent-color:var(--pri); }
+button.i, button.olho, button.vOlho, button.syncIco, button.ajSeta, button.fecharX { min-height:0; } /* ícones pequenos não crescem até 44 px */
 .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .two > div { min-width:0; }
 .tres { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; align-items:end; } /* nomes longos quebram a linha: campos alinhados por baixo */
@@ -204,13 +208,13 @@ td:first-child, th:first-child { text-align:left; }
 .rolagem { overflow:auto; max-height:60vh; padding:0; }
 :root { --faixa:#fde2e2; } :root[data-theme=dark] { --faixa:#4a2326; }
 h2.faixaTit { display:flex; align-items:center; gap:8px; margin:18px 0 8px; padding:10px 14px; background:var(--faixa); border-radius:12px; color:var(--tx); font-size:15px; font-weight:700; }
-.card > h2.faixaTit:first-child { margin:-12px -14px 10px; border-radius:12px 12px 0 0; }
+.card > h2.faixaTit:first-child { margin:-14px -16px 10px; border-radius:20px 20px 0 0; }
 .anual > h2.faixaTit:first-child { margin-bottom:0; }
 h2.faixaTit .mut { font-weight:400; font-size:12px; }
 h2.faixaTit button.i { margin-left:0; }
 .icoTit { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .anual { padding-bottom:0; overflow:hidden; }
-.anual .rolagem { margin:0 -14px; }
+.anual .rolagem { margin:0 -16px; }
 #pAnual th, #pAnual td { white-space:nowrap; padding-left:12px; } /* tudo numa linha; a tabela rola para o lado */
 #pAnual th:first-child, #pAnual td:first-child { padding-left:6px; }
 #pAnual .mesV { margin-left:6px; }
@@ -236,15 +240,15 @@ h2 { font-size:15px; margin:18px 0 8px; color:var(--mut); font-weight:600; }
 #ajPerfil { display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 0 16px; }
 #ajNome { font-size:18px; overflow-wrap:anywhere; text-align:center; }
 .avatar { display:inline-flex; align-items:center; justify-content:center; width:96px; height:96px; border-radius:50%; object-fit:cover; background:var(--pri); color:#fff; font-size:32px; font-weight:700; }
-:root[data-theme=dark] .avatar { color:#1e1b4b; }
-button.pSenha { display:flex; justify-content:space-between; align-items:center; width:100%; background:var(--card); color:var(--tx); border:1px solid var(--bd); border-radius:8px; padding:10px; font-weight:400; text-align:left; }
+:root[data-theme=dark] .avatar { color:#06201d; }
+button.pSenha { display:flex; justify-content:space-between; align-items:center; width:100%; background:var(--campo); color:var(--tx); border:0; border-radius:12px; padding:10px; font-weight:400; text-align:left; }
 button.pSenha span:last-child { color:var(--mut); font-size:22px; line-height:1; }
 .comOlho { position:relative; } .comOlho input { padding-right:46px; }
 button.vOlho { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:40px; height:40px; padding:0; display:flex; align-items:center; justify-content:center; background:none; color:var(--mut); }
 button.vOlho[aria-pressed=true] { color:var(--pri); }
 .sAviso { display:flex; gap:8px; align-items:flex-start; margin:8px 0; padding:10px 12px; border-radius:10px; border:1px solid var(--bd); font-size:14px; }
 .sAvisoI { flex:none; width:20px; height:20px; border-radius:50%; background:var(--pri); color:#fff; display:flex; align-items:center; justify-content:center; font:italic 700 13px/1 Georgia, serif; }
-:root[data-theme=dark] .sAvisoI { color:#1e1b4b; }
+:root[data-theme=dark] .sAvisoI { color:#06201d; }
 /* Ajustes em telas: menu → tela do grupo */
 #tab-config { overflow-x:clip; overflow-clip-margin:16px; }
 body.ajAba header, body.ajAba #topo, body.ajAba #topoFin, body.ajSub #lembrete { display:none; }
@@ -462,7 +466,7 @@ dialog table td:first-child { white-space:normal; }
         <button type="button" class="ajItem" data-aj="aparencia"><span class="ajNomeItem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Aparência</span></span><span aria-hidden="true">›</span></button>
       </div>
       <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-      <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Financeiro JR · versão 1.19.1 · 13/12/2026</p>
+      <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Financeiro JR · versão 1.20.0 · 13/12/2026</p>
     </div>
     <div class="ajTela" id="aj-saldo" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b>Saldo Inicial da Previdência Cargill para Cadastro Inicial</b><button type="button" id="cOlho" class="olho" aria-label="Mostrar valores"></button></div>
@@ -628,7 +632,7 @@ dialog table td:first-child { white-space:normal; }
 </nav>
 
 <!-- "?v=" = versão do app: o celular baixa o calc.js novo junto com a tela nova (sem misturar com a cópia antiga do cache) -->
-<script src="calc.js?v=1.19.1"></script>
+<script src="calc.js?v=1.20.0"></script>
 <script>
 const KEY = 'prev-jr';
 const vazio = { saldoInicial: { part: 0, cgl: 0 }, meses: [], fin: [], ultimoBackup: null }; // fin = lançamentos da aba Financeiro
@@ -1085,7 +1089,7 @@ $('acExp').onclick = () => {
 // --- Exportar para PDF (mesmo modelo do Controle Diário): relatório A4 de texto com o que a tela mostra ---
 // Valores sempre reais no arquivo, mesmo com o olho fechado (igual ao Excel).
 const NOME_PDF = { grafico: 'Evolução do valor total', anual: 'Contribuição anual', pos: 'Meses lançados', ap: 'Valores lançados', acum: 'Rentabilidade acumulada', fin: 'Financeiro' };
-const COR_APP = '#4338ca';
+const COR_APP = '#2f8486';
 const brlP = n => brl(n).replace(/ /g, ' ');  // o PDF usa espaço comum
 const pctP = n => (n == null ? '—' : pct(n));
 const sigDe = nome => String(nome || '').trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
